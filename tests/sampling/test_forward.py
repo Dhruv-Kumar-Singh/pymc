@@ -53,6 +53,20 @@ from pymc.testing import fast_unstable_sampling_mode
 
 
 class TestDraw:
+    @pytest.mark.parametrize("draws", [0, -1, -100])
+    def test_rejects_non_positive_draw_count(self, draws):
+        with pytest.raises(ValueError, match="draws.*greater than 0"):
+            pm.draw(pm.Normal.dist(), draws=draws)
+
+    @pytest.mark.parametrize("draws", [1.5, "10", None, True])
+    def test_rejects_invalid_draw_count_type(self, draws):
+        with pytest.raises(TypeError, match="draws.*integer"):
+            pm.draw(pm.Normal.dist(), draws=draws)
+
+    def test_accepts_numpy_integer_draw_count(self):
+        draws = pm.draw(pm.Normal.dist(), draws=np.int64(10), random_seed=1)
+        assert draws.shape == (10,)
+
     def test_univariate(self):
         with pm.Model():
             x = pm.Normal("x")

@@ -16,6 +16,7 @@ import logging
 import warnings
 
 from collections.abc import Callable, Iterable, Sequence
+from numbers import Integral
 from typing import (
     Any,
     Literal,
@@ -446,6 +447,13 @@ def draw(
             assert draws[1].shape == (num_draws, 10)
             assert draws[2].shape == (num_draws, 5)
     """
+    if isinstance(draws, bool) or not isinstance(draws, Integral):
+        raise TypeError("Argument `draws` must be an integer.")
+    if draws < 1:
+        raise ValueError("Argument `draws` must be greater than 0.")
+
+    draws = int(draws)
+
     if random_seed is not None:
         (random_seed,) = _get_seeds_per_chain(random_seed, 1)
 
